@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="en" class="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TRUCKLORD — Refurbished Howo & Sino Trucks (Oshodi)</title>
+  <meta name="description" content="Trucklord — Refurbished Howo & Sino trucks, Oshodi Lagos. Order via WhatsApp." />
+
+  <!-- Tailwind (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+  <style>
+    :root{
+      --accent: #f6c100;
+      --muted: #6b7280;
+      --card-border: rgba(15,23,42,0.04);
+      --glass: rgba(255,255,255,0.04);
+      --text: #0b1220;
+      --muted-text: #475569;
+      --bg: #ffffff;
+    }
+    /* Dark theme variables override */
+    :root.dark, html.dark {
+      --accent: #f6c100;
+      --muted: #9ca3af;
+      --card-border: rgba(255,255,255,0.04);
+      --glass: rgba(255,255,255,0.03);
+      --text: #e6eef7;
+      --muted-text: #9fb0c7;
+      --bg: linear-gradient(180deg,#07121b 0%, #02040a 100%);
+    }
+
+    /* Base page layout: ensure footer sticky to bottom and no trailing whitespace */
+    html,body { height:100%; }
+    body{
+      margin:0;
+      padding:0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      transition: background-color .28s ease, color .28s ease;
+      display:flex;flex-direction:column;min-height:100vh;
+    }
+
+    /* Container for main content to allow footer to sit below */
+    main{flex:1 0 auto;}
+
+    /* Preloader (finer) */
+    #preloader{
+      position:fixed;inset:0;z-index:2000;
+      display:flex;align-items:center;justify-content:center;flex-direction:column;
+      background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(255,255,255,0.98));
+      gap:14px;color:var(--text);
+      transition: opacity .4s ease, visibility .35s ease;
+    }
+    html.dark #preloader{ background: linear-gradient(180deg,#02040a 0%, #061028 90%); color:var(--text); }
+
+    .pre-inner{display:flex;gap:14px;align-items:center}
+    .svg-ring{width:110px;height:110px;display:grid;place-items:center}
+    .pre-perc{font-weight:800;font-size:1.15rem;letter-spacing:0.6px}
+    .pre-brand{font-weight:800;letter-spacing:2px;font-size:1rem}
+    .pre-sub{opacity:.9;font-size:.93rem;color:var(--muted-text)}
+
+    /* Header - fixed with blur, always top */
+    header{
+      position:fixed;top:18px;left:18px;right:18px;z-index:1500;
+      border-radius:14px;padding:8px 12px;
+      backdrop-filter: blur(8px) saturate(120%);
+      background: rgba(255,255,255,0.85);
+      box-shadow: 0 6px 22px rgba(15,23,42,0.06);
+      transition: transform .18s, box-shadow .2s, background-color .25s;
+      display:flex;align-items:center;justify-content:center;
+      pointer-events:auto;
+    }
+    html.dark header{
+      background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      box-shadow: 0 8px 28px rgba(2,6,23,0.6);
+    }
+    .header-inner{width:100%;max-width:1200px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+    /* Nav layout */
+    .nav-link{color:inherit;opacity:.9;transition:color .16s, transform .18s}
+    .nav-link:hover{transform:translateY(-2px);opacity:1}
+    .nav-cta{background:var(--accent);color:#07121b;font-weight:700}
+
+    /* Mobile menu */
+    #mobile-menu{position:absolute;left:18px;right:18px;top:70px;background:transparent}
+
+    /* Cards & other */
+    .hero-card{background:transparent;border-radius:14px;padding:22px}
+
+    .truck-card{
+      background:transparent;border-radius:12px;overflow:hidden;border:1px solid var(--card-border);
+      transition: transform .28s cubic-bezier(.2,.9,.2,1), box-shadow .28s, background-color .28s;
+    }
+    .truck-card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(15,23,42,0.06)}
+    .truck-image{height:220px;object-fit:cover;width:100%;display:block}
+
+    /* Buttons */
+    .btn{
+      display:inline-flex;align-items:center;gap:10px;padding:9px 14px;border-radius:10px;font-weight:700;
+      background:linear-gradient(90deg,var(--accent),#f3b000);color:#07121b;
+      box-shadow:0 8px 30px rgba(246,196,0,0.12);border:none;cursor:pointer;
+      transition:transform .16s ease, box-shadow .16s ease;
+    }
+    .btn:active{transform:translateY(1px) scale(.997)}
+    .btn-ghost{background:transparent;border:1px solid rgba(0,0,0,0.06);color:inherit;padding:8px 12px;border-radius:10px}
+
+    /* FAQ */
+    .faq-item{cursor:pointer;border-bottom:1px solid var(--card-border);padding:14px 10px}
+    .faq-answer{max-height:0;overflow:hidden;opacity:0;transition:all .35s cubic-bezier(.2,.9,.2,1);padding-top:0}
+    .faq-item.active .faq-answer{max-height:420px;padding-top:12px;opacity:1}
+
+    /* Testimonials */
+    .testimonial{border-radius:10px;padding:18px;border:1px solid var(--card-border);background:transparent;transition:transform .22s}
+
+    /* Footer */
+    footer{
+      border-top:1px solid var(--card-border);
+      color:var(--muted-text);
+      padding:28px 0;
+      background:transparent;
+    }
+
+    /* Utility focus */
+    .focus-ring:focus{outline:3px solid rgba(246,196,0,0.12);outline-offset:3px}
+
+    /* Responsive tweaks */
+    @media (max-width: 768px){
+      header{left:10px;right:10px;top:12px}
+      .truck-image{height:160px}
+      .pre-inner{gap:10px}
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce){
+      *{transition:none !important; animation:none !important;}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PRELOADER -->
+  <div id="preloader" role="status" aria-live="polite">
+    <div class="pre-inner">
+      <div class="svg-ring" aria-hidden="true">
+        <!-- animated SVG ring: uses stroke-dashoffset in JS -->
+        <svg id="svgLoader" width="110" height="110" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="g1" x1="0" x2="1">
+              <stop offset="0%" stop-color="#f6c100"/>
+              <stop offset="100%" stop-color="#f39c12"/>
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="44" stroke="rgba(0,0,0,0.06)" stroke-width="12" fill="transparent"/>
+          <circle id="svgProgress" cx="60" cy="60" r="44" stroke="url(#g1)" stroke-width="12" stroke-linecap="round" fill="transparent" stroke-dasharray="276.46" stroke-dashoffset="276.46" transform="rotate(-90 60 60)"/>
+          <circle cx="60" cy="60" r="22" fill="transparent"/>
+        </svg>
+      </div>
+
+      <div>
+        <div class="pre-brand">TRUCKLORD</div>
+        <div class="pre-sub">Refurbished Sino &amp; Howo Trucks — Oshodi, Lagos</div>
+      </div>
+    </div>
+
+    <div style="margin-top:10px;opacity:0.85;font-size:0.95rem" class="pre-sub">
+      Preparing stock, optimizing UI, animating transitions…
+    </div>
+
+    <div id="pre-extra" style="margin-top:10px;font-weight:700;color:var(--muted-text)">0%</div>
+  </div>
+
+  <!-- HEADER (fixed) -->
+  <header id="site-header" aria-label="Primary">
+    <div class="header-inner">
+      <a href="#" class="text-xl md:text-2xl font-extrabold tracking-tight" id="brand" style="color:var(--text)">TRUCKLORD</a>
+
+      <nav class="hidden md:flex items-center gap-6" aria-label="Primary navigation">
+        <a class="nav-link" href="#inventory">Inventory</a>
+        <a class="nav-link" href="#about">About</a>
+        <a class="nav-link" href="#gallery">Gallery</a>
+        <a class="nav-link" href="#faq">FAQ</a>
+        <a class="nav-link" href="#testimonials">Testimonials</a>
+        <a class="nav-link" href="#contact">Contact</a>
+      </nav>
+
+      <div class="hidden md:flex items-center gap-3">
+        <button id="theme-toggle" class="btn-ghost focus-ring" aria-pressed="false" title="Toggle Light / Dark">
+          <svg id="theme-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="sr-only">Toggle theme</span>
+        </button>
+        <a href="#inventory" class="btn nav-cta">View Stock</a>
+      </div>
+
+      <!-- mobile menu -->
+      <div class="md:hidden flex items-center gap-2">
+        <button id="mobile-toggle" class="btn-ghost focus-ring" aria-expanded="false" aria-controls="mobile-menu">Menu</button>
+      </div>
+    </div>
+
+    <!-- mobile menu content -->
+    <div id="mobile-menu" class="hidden mt-3 md:hidden rounded-lg p-3 bg-white/80 dark:bg-transparent" style="backdrop-filter: blur(6px);">
+      <div class="space-y-2">
+        <a href="#inventory" class="block p-2 rounded hover:bg-gray-100 dark:hover:bg-white/5">Inventory</a>
+        <a href="#about" class="block p-2 rounded hover:bg-gray-100 dark:hover:bg-white/5">About</a>
+        <a href="#gallery" class="block p-2 rounded hover:bg-gray-100 dark:hover:bg-white/5">Gallery</a>
+        <a href="#faq" class="block p-2 rounded hover:bg-gray-100 dark:hover:bg-white/5">FAQ</a>
+        <a href="#testimonials" class="block p-2 rounded hover:bg-gray-100 dark:hover:bg-white/5">Testimonials</a>
+        <a href="#contact" class="block p-2 rounded hover:bg-gray-100 dark:hover:bg-white/5">Contact</a>
+        <div class="pt-2 border-t border-gray-100 dark:border-white/5">
+          <button id="mobile-theme-toggle" class="w-full text-left p-2 rounded focus:ring-2">Toggle theme</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="max-w-7xl mx-auto px-4 md:px-8 lg:px-12 pb-8 pt-36">
+    <!-- HERO -->
+    <section class="grid md:grid-cols-2 gap-8 items-center">
+      <div class="hero-card">
+        <h1 class="text-3xl md:text-4xl font-extrabold leading-tight" style="color:var(--text)">Refurbished Sino &amp; Howo Trucks — Built for Power, Restored for Glory</h1>
+        <p class="mt-4 text-sm" style="color:var(--muted-text)">We refurbish heavy trucks in Oshodi, Lagos. Browse the latest stock below — click any truck to order via WhatsApp.</p>
+        <div class="mt-6 flex gap-3">
+          <a href="#inventory" class="btn">Browse Trucks</a>
+          <a href="#contact" class="btn-ghost">Contact Us</a>
+        </div>
+
+        <div class="mt-6 flex gap-4">
+          <div class="p-3 rounded-lg border" style="border-color:var(--card-border);">
+            <div class="text-sm" style="color:var(--muted-text)">Trucks Sold</div>
+            <div class="text-2xl font-bold" id="mini-counter-1">0</div>
+          </div>
+          <div class="p-3 rounded-lg border" style="border-color:var(--card-border);">
+            <div class="text-sm" style="color:var(--muted-text)">Happy Clients</div>
+            <div class="text-2xl font-bold" id="mini-counter-2">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- hero images slider (simple) -->
+      <div class="rounded-lg overflow-hidden relative">
+        <div id="hero-slider" class="w-full h-64 md:h-80 bg-gray-100 rounded-lg" aria-hidden="true">
+          <!-- images inserted by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- INVENTORY (mini e-commerce) -->
+    <section id="inventory" class="mt-12">
+      <div class="flex items-center justify-between">
+        <h2 class="text-2xl font-bold" style="color:var(--text)">Available Trucks</h2>
+        <div class="flex gap-2 items-center">
+          <button class="filter-btn px-3 py-2 rounded bg-gray-100 text-sm" data-filter="all">All</button>
+          <button class="filter-btn px-3 py-2 rounded bg-gray-100 text-sm" data-filter="tipper">Tipper</button>
+          <button class="filter-btn px-3 py-2 rounded bg-gray-100 text-sm" data-filter="tanker">Tanker</button>
+          <button class="filter-btn px-3 py-2 rounded bg-gray-100 text-sm" data-filter="tractor">Tractor Head</button>
+          <button class="filter-btn px-3 py-2 rounded bg-gray-100 text-sm" data-filter="flatbed">Flatbed</button>
+        </div>
+      </div>
+
+      <div id="truck-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+        <!-- truck cards rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="mt-14 p-6 rounded-lg border" style="border-color:var(--card-border);">
+      <h3 class="text-xl font-bold" style="color:var(--text)">About Trucklord</h3>
+      <p class="mt-3 text-sm" style="color:var(--muted-text)">Located in Oshodi, Lagos, Trucklord sources proven Howo &amp; Sino heavy trucks and performs mechanical, chassis, electrical and cosmetic refurbishment so each vehicle leaves our yard roadworthy. We provide inspection options and nationwide delivery.</p>
+    </section>
+
+    <!-- GALLERY -->
+    <section id="gallery" class="mt-14">
+      <h3 class="text-xl font-bold" style="color:var(--text)">Gallery</h3>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-4">
+        <a target="_blank" href="https://plus.unsplash.com/premium_photo-1661963219843-f1a50a6cfcd3?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OXx8dHJ1Y2t8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&q=60&w=1200">
+          <img class="w-full h-40 object-cover rounded-lg" loading="lazy" decoding="async" src="https://plus.unsplash.com/premium_photo-1661963219843-f1a50a6cfcd3?ixlib=rb-4.1.0&auto=format&fit=crop&q=60&w=500" alt="Truck image">
+        </a>
+        <a target="_blank" href="https://images.unsplash.com/photo-1591419478162-a4dd21b7ec0a?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTB8fHRydWNrfGVufDB8fDB8fHww&auto=format&fit=crop&q=60&w=1200">
+          <img class="w-full h-40 object-cover rounded-lg" loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1591419478162-a4dd21b7ec0a?ixlib=rb-4.1.0&auto=format&fit=crop&q=60&w=500" alt="Truck image 2">
+        </a>
+        <a target="_blank" href="https://media.istockphoto.com/id/2162964187/photo/semi-trailer-trucks-on-the-parking-lot-at-port-warehouse-cargo-container-shipping-logistics.webp">
+          <img class="w-full h-40 object-cover rounded-lg" loading="lazy" decoding="async" src="https://media.istockphoto.com/id/2162964187/photo/semi-trailer-trucks-on-the-parking-lot-at-port-warehouse-cargo-container-shipping-logistics.webp" alt="iStock trucks">
+        </a>
+        <a target="_blank" href="https://www.instagram.com/trucklord_trucks/p/DQ3mDphDDC5/?hl=en">
+          <img class="w-full h-40 object-cover rounded-lg" loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1591419478162-a4dd21b7ec0a?ixlib=rb-4.1.0&auto=format&fit=crop&q=60&w=500" alt="Instagram sample">
+        </a>
+        <a target="_blank" href="https://www.instagram.com/trucklord_trucks/p/DQtU1UdDM0P/?hl=en">
+          <img class="w-full h-40 object-cover rounded-lg" loading="lazy" decoding="async" src="https://plus.unsplash.com/premium_photo-1661963219843-f1a50a6cfcd3?ixlib=rb-4.1.0&auto=format&fit=crop&q=60&w=500" alt="Instagram sample 2">
+        </a>
+        <a target="_blank" href="https://www.instagram.com/trucklord_trucks/p/DQHrAOPjEq6/?hl=en">
+          <img class="w-full h-40 object-cover rounded-lg" loading="lazy" decoding="async" src="https://media.istockphoto.com/id/2162964187/photo/semi-trailer-trucks-on-the-parking-lot-at-port-warehouse-cargo-container-shipping-logistics.webp" alt="Instagram sample 3">
+        </a>
+      </div>
+    </section>
+
+    <!-- FAQ (exactly 5, auto-closing) -->
+    <section id="faq" class="mt-14 p-6 rounded-lg border" style="border-color:var(--card-border);">
+      <h3 class="text-xl font-bold" style="color:var(--text)">Frequently Asked Questions</h3>
+      <div id="faq-list" class="mt-4 space-y-2">
+        <div class="faq-item" data-id="q1" tabindex="0">
+          <div class="faq-q flex justify-between items-center gap-4">
+            <div class="font-semibold" style="color:var(--text)">What is the condition of the trucks?</div>
+            <div class="faq-toggle text-sm" aria-hidden="true">+</div>
+          </div>
+          <div class="faq-answer text-sm" style="color:var(--muted-text);margin-top:6px">All trucks are fully inspected and refurbished to high standards. We replace worn parts, recondition engines where necessary, and run road tests before delivery.</div>
+        </div>
+
+        <div class="faq-item" data-id="q2" tabindex="0">
+          <div class="faq-q flex justify-between items-center gap-4">
+            <div class="font-semibold" style="color:var(--text)">Do you deliver nationwide?</div>
+            <div class="faq-toggle text-sm" aria-hidden="true">+</div>
+          </div>
+          <div class="faq-answer text-sm" style="color:var(--muted-text);margin-top:6px">Yes — we deliver across Nigeria. We offer insured logistics and can arrange transport from Oshodi to your state.</div>
+        </div>
+
+        <div class="faq-item" data-id="q3" tabindex="0">
+          <div class="faq-q flex justify-between items-center gap-4">
+            <div class="font-semibold" style="color:var(--text)">Can I inspect before purchase?</div>
+            <div class="faq-toggle text-sm" aria-hidden="true">+</div>
+          </div>
+          <div class="faq-answer text-sm" style="color:var(--muted-text);margin-top:6px">Yes. Inspections can be arranged at our yard in Oshodi. We can also do live video walk-throughs and provide inspection reports for remote buyers.</div>
+        </div>
+
+        <div class="faq-item" data-id="q4" tabindex="0">
+          <div class="faq-q flex justify-between items-center gap-4">
+            <div class="font-semibold" style="color:var(--text)">What payment methods do you accept?</div>
+            <div class="faq-toggle text-sm" aria-hidden="true">+</div>
+          </div>
+          <div class="faq-answer text-sm" style="color:var(--muted-text);margin-top:6px">We accept bank transfers and verified escrow services. For local purchases, we can discuss convenient payment plans — contact us on WhatsApp to discuss.</div>
+        </div>
+
+        <div class="faq-item" data-id="q5" tabindex="0">
+          <div class="faq-q flex justify-between items-center gap-4">
+            <div class="font-semibold" style="color:var(--text)">Do you offer after-sales support?</div>
+            <div class="faq-toggle text-sm" aria-hidden="true">+</div>
+          </div>
+          <div class="faq-answer text-sm" style="color:var(--muted-text);margin-top:6px">Yes — we provide post-purchase support for maintenance, spare-parts sourcing, and advice on upkeep.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section id="testimonials" class="mt-14">
+      <h3 class="text-xl font-bold" style="color:var(--text)">What clients say</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
+        <div class="testimonial">“Trucklord transformed our fleet — trucks feel brand new.” <div class="text-sm font-semibold mt-2" style="color:var(--muted-text)">— Michael A., Fleet Manager</div></div>
+        <div class="testimonial">“Excellent refurbishment and smooth delivery.” <div class="text-sm font-semibold mt-2" style="color:var(--muted-text)">— Ngozi K., Logistics Director</div></div>
+        <div class="testimonial">“Great communication and professional service.” <div class="text-sm font-semibold mt-2" style="color:var(--muted-text)">— Emeka O., Emeka Haulage</div></div>
+        <div class="testimonial">“Reliable trucks and fair treatment.” <div class="text-sm font-semibold mt-2" style="color:var(--muted-text)">— Fatima S., Operations Lead</div></div>
+      </div>
+    </section>
+
+    <!-- CONTACT & MAP -->
+    <section id="contact" class="mt-14 p-6 rounded-lg border" style="border-color:var(--card-border);">
+      <h3 class="text-xl font-bold" style="color:var(--text)">Contact & Location — Oshodi, Lagos</h3>
+      <div class="grid md:grid-cols-2 gap-4 mt-4">
+        <div>
+          <p class="text-sm" style="color:var(--muted-text)">Trucklord Yard — Oshodi, Lagos<br>WhatsApp: <a class="text-yellow-500" href="https://wa.me/2349122652974">+234 912 265 2974</a></p>
+
+          <form id="contact-form" class="mt-4 space-y-3">
+            <input name="name" class="w-full p-3 rounded bg-gray-50 dark:bg-black/10 text-sm" placeholder="Your name" required />
+            <input name="contact" class="w-full p-3 rounded bg-gray-50 dark:bg-black/10 text-sm" placeholder="Phone or email" required />
+            <textarea name="message" rows="4" class="w-full p-3 rounded bg-gray-50 dark:bg-black/10 text-sm" placeholder="Message" required></textarea>
+            <div class="flex gap-3">
+              <button type="submit" class="btn">Open WhatsApp</button>
+              <a id="wa-btn" href="https://wa.me/2349122652974" target="_blank" class="btn-ghost">Chat</a>
+            </div>
+          </form>
+        </div>
+
+        <div class="h-56 md:h-full rounded overflow-hidden border" style="border-color:var(--card-border);">
+          <!-- Google Maps embed (Oshodi, Lagos) -->
+          <iframe class="w-full h-full rounded" loading="lazy" src="https://www.google.com/maps?q=Oshodi,+Lagos,+Nigeria&output=embed"></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="max-w-7xl mx-auto px-4 md:px-8 lg:px-12">
+    <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+      <div>
+        <div class="font-bold">TRUCKLORD</div>
+        <div class="text-sm" style="color:var(--muted-text)">© Trucklord — Refurbished Trucks • Oshodi, Lagos</div>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <!-- social icons -->
+        <a href="https://instagram.com" target="_blank" aria-label="Instagram" class="p-2 rounded focus-ring" title="Instagram">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 2h10a5 5 0 015 5v10a5 5 0 01-5 5H7a5 5 0 01-5-5V7a5 5 0 015-5z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.5 6.5h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="https://wa.me/2349122652974" target="_blank" aria-label="WhatsApp" class="p-2 rounded focus-ring" title="WhatsApp">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 12a9 9 0 10-2.62 6.01L21 21l-1.92-5.62A8.96 8.96 0 0021 12z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="https://facebook.com" target="_blank" aria-label="Facebook" class="p-2 rounded focus-ring" title="Facebook">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 2h-3a4 4 0 00-4 4v3H8v3h3v7h3v-7h2.6l.4-3H14V6a1 1 0 011-1h3z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- WHATSAPP FLOAT -->
+  <a id="wa-float" class="fixed right-6 bottom-6 z-50 inline-flex items-center gap-3 px-4 py-3 rounded-full bg-green-500 shadow-lg text-black font-bold" href="https://wa.me/2349122652974" target="_blank" aria-label="Chat on WhatsApp">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 12.07a9 9 0 10-2.62 6.01L21 21l-1.92-5.62A8.96 8.96 0 0021 12.07z" fill="#fff"/></svg>
+    Chat Trucklord
+  </a>
+
+  <!-- Modal (details) -->
+  <div id="modal" class="fixed inset-0 z-60 hidden items-center justify-center bg-black/60 p-6">
+    <div class="max-w-2xl w-full bg-white rounded-xl p-4 dark:bg-[#07121b]">
+      <div class="flex justify-between items-start gap-2">
+        <h4 id="modal-title" class="text-lg font-bold"></h4>
+        <button id="modal-close" class="btn-ghost">Close</button>
+      </div>
+      <div id="modal-body" class="mt-3 text-sm"></div>
+      <div class="mt-4 flex gap-3">
+        <button id="modal-order" class="btn">Order via WhatsApp</button>
+        <button id="modal-whatsapp" class="btn-ghost">Open Chat</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* -------------------------
+  Data (kept as provided)
+------------------------- */
+const TRUCKS = [
+  {
+    id: 'howo-tipper-1',
+    name: 'Howo Tipper — 371HP',
+    type: 'tipper',
+    imgs: [
+      'https://plus.unsplash.com/premium_photo-1661963219843-f1a50a6cfcd3?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OXx8dHJ1Y2t8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&q=60&w=1200',
+      'https://images.unsplash.com/photo-1591419478162-a4dd21b7ec0a?ixlib=rb-4.1.0&auto=format&fit=crop&q=60&w=800',
+      'https://media.istockphoto.com/id/2162964187/photo/semi-trailer-trucks-on-the-parking-lot-at-port-warehouse-cargo-container-shipping-logistics.webp'
+    ],
+    short: 'Tipper rebuilt with fresh hydraulics and checked chassis.'
+  },
+  {
+    id: 'sino-tanker-1',
+    name: 'Sino Tanker — Heavy Duty',
+    type: 'tanker',
+    imgs: [
+      'https://images.unsplash.com/photo-1591419478162-a4dd21b7ec0a?ixlib=rb-4.1.0&auto=format&fit=crop&q=60&w=1200',
+      'https://media.istockphoto.com/id/2162964187/photo/semi-trailer-trucks-on-the-parking-lot-at-port-warehouse-cargo-container-shipping-logistics.webp',
+      'https://plus.unsplash.com/premium_photo-1661963219843-f1a50a6cfcd3?ixlib=rb-4.1.0&auto=format&fit=crop&q=60&w=1200'
+    ],
+    short: 'Tanker with reinforced tank and pressure-tested seals.'
+  },
+  {
+    id: 'howo-tractor-1',
+    name: 'Howo Tractor Head — Solid Runner',
+    type: 'tractor',
+    imgs: [
+      'https://media.istockphoto.com/id/2162964187/photo/semi-trailer-trucks-on-the-parking-lot-at-port-warehouse-cargo-container-shipping-logistics.webp',
+      'https://images.unsplash.com/photo-1591419478162-a4dd21b7ec0a?ixlib=rb-4.1.0&auto=format&fit=crop&q=60&w=800'
+    ],
+    short: 'Tractor head with overhauled gearbox and renewed suspension.'
+  },
+  {
+    id: 'sino-flatbed-1',
+    name: 'Sino Flatbed — Heavy Load',
+    type: 'flatbed',
+    imgs: [
+      'https://plus.unsplash.com/premium_photo-1661963219843-f1a50a6cfcd3?ixlib=rb-4.1.0&auto=format&fit=crop&q=60&w=1200'
+    ],
+    short: 'Flatbed inspected and reinforced for local haulage.'
+  },
+  {
+    id: 'sino-tipper-2',
+    name: 'Sino Tipper — Rugged',
+    type: 'tipper',
+    imgs: [
+      'https://images.unsplash.com/photo-1591419478162-a4dd21b7ec0a?ixlib=rb-4.1.0&auto=format&fit=crop&q=60&w=800'
+    ],
+    short: 'Tipper with solid bed repairs and new hydraulics.'
+  },
+  {
+    id: 'howo-tanker-2',
+    name: 'Howo Tanker — Reliable',
+    type: 'tanker',
+    imgs: [
+      'https://media.istockphoto.com/id/2162964187/photo/semi-trailer-trucks-on-the-parking-lot-at-port-warehouse-cargo-container-shipping-logistics.webp'
+    ],
+    short: 'Tanker tuned and leak-tested.'
+  }
+];
+
+/* -------------------------
+  Utilities & initial render
+------------------------- */
+const waNumber = '2349122652974';
+const waBase = `https://wa.me/${waNumber}`;
+const truckGrid = document.getElementById('truck-grid');
+const heroSlider = document.getElementById('hero-slider');
+
+function createTruckCard(truck){
+  const div = document.createElement('div');
+  div.className = 'truck-card shadow';
+  div.innerHTML = `
+    <img class="truck-image" src="${truck.imgs[0]}" alt="${truck.name}" loading="lazy" decoding="async">
+    <div class="p-4">
+      <h4 class="font-bold text-lg" style="color:var(--text)">${truck.name}</h4>
+      <p class="text-sm mt-2" style="color:var(--muted-text)">${truck.short}</p>
+      <div class="mt-4 flex gap-2">
+        <button class="order-btn btn" data-id="${truck.id}">Order via WhatsApp</button>
+        <button class="details-btn btn-ghost" data-id="${truck.id}">View details</button>
+      </div>
+    </div>
+  `;
+  return div;
+}
+
+function renderTrucks(filter = 'all'){
+  truckGrid.innerHTML = '';
+  const list = TRUCKS.filter(t => filter === 'all' || t.type === filter);
+  list.forEach((t, i) => {
+    const el = createTruckCard(t);
+    truckGrid.appendChild(el);
+    // subtle entrance
+    gsap.from(el, {opacity:0, y:12, duration:0.6, delay: i * 0.05, ease:'power3.out'});
+  });
+}
+
+/* initial render (all) */
+renderTrucks();
+
+/* filter buttons */
+document.querySelectorAll('.filter-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(x => x.classList.remove('bg-yellow-400','text-black'));
+    b.classList.add('bg-yellow-400','text-black');
+    renderTrucks(b.dataset.filter);
+  });
+});
+
+/* HERO slider: show first images (auto-slide) */
+(function heroInit(){
+  const heroImgs = TRUCKS.slice(0,4).map(t => t.imgs[0]);
+  let idx = 0;
+  function show(){
+    heroSlider.style.backgroundImage = `url('${heroImgs[idx]}')`;
+    heroSlider.style.backgroundSize = 'cover';
+    heroSlider.style.backgroundPosition = 'center';
+    gsap.fromTo(heroSlider, {opacity:0.6, scale:1.02},{opacity:1, scale:1, duration:1.2, ease:'power2.out'});
+    idx = (idx+1) % heroImgs.length;
+  }
+  show();
+  setInterval(show, 4200);
+})();
+
+/* -------------------------
+  Modal & Order actions
+------------------------- */
+const modal = document.getElementById('modal');
+const modalTitle = document.getElementById('modal-title');
+const modalBody = document.getElementById('modal-body');
+const modalClose = document.getElementById('modal-close');
+const modalOrder = document.getElementById('modal-order');
+const modalWhatsapp = document.getElementById('modal-whatsapp');
+
+let currentTruck = null;
+
+document.body.addEventListener('click', (e) => {
+  // details
+  const detailsBtn = e.target.closest('.details-btn');
+  if(detailsBtn){
+    const id = detailsBtn.dataset.id;
+    openDetails(id);
+    return;
+  }
+  // order button inside card
+  const orderBtn = e.target.closest('.order-btn');
+  if(orderBtn){
+    const id = orderBtn.dataset.id;
+    const truck = TRUCKS.find(t => t.id === id);
+    if(!truck) return;
+    const text = encodeURIComponent(`Hi Trucklord, I'm interested in the ${truck.name}. Please confirm availability and next steps.`);
+    window.open(`${waBase}?text=${text}`, '_blank');
+    return;
+  }
+});
+
+function openDetails(id){
+  const truck = TRUCKS.find(t => t.id === id);
+  if(!truck) return;
+  currentTruck = truck;
+  modalTitle.textContent = truck.name;
+  modalBody.innerHTML = `
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div>
+        <img src="${truck.imgs[0]}" class="w-full rounded" alt="${truck.name}">
+      </div>
+      <div>
+        <p class="text-sm" style="color:var(--muted-text)">${truck.short}</p>
+        <ul class="mt-3 text-sm" style="color:var(--muted-text);list-style:disc;margin-left:1rem">
+          <li>Full mechanical checks</li>
+          <li>Chassis & electrical inspection</li>
+          <li>Road-tested</li>
+        </ul>
+      </div>
+    </div>
+  `;
+  modal.classList.remove('hidden');
+  gsap.fromTo('#modal > div', {y:20, opacity:0}, {y:0, opacity:1, duration:0.4});
+}
+
+modalClose.addEventListener('click', () => {
+  gsap.to('#modal > div', {y:10, opacity:0, duration:0.18, onComplete: ()=> modal.classList.add('hidden')});
+});
+
+modalOrder.addEventListener('click', () => {
+  if(!currentTruck) return;
+  const text = encodeURIComponent(`Hi Trucklord, I'd like to order the ${currentTruck.name}. Please confirm availability and next steps.`);
+  window.open(`${waBase}?text=${text}`, '_blank');
+});
+
+modalWhatsapp.addEventListener('click', () => {
+  window.open(waBase, '_blank');
+});
+
+/* click outside modal to close */
+modal.addEventListener('click', (e) => {
+  if(e.target === modal) modalClose.click();
+});
+
+/* -------------------------
+  FAQ: single-open behavior + accessibility
+------------------------- */
+const faqList = document.getElementById('faq-list');
+faqList.addEventListener('click', (e) => {
+  const item = e.target.closest('.faq-item');
+  if(!item) return;
+  // close all others
+  faqList.querySelectorAll('.faq-item').forEach(x => {
+    if(x !== item) x.classList.remove('active');
+  });
+  // toggle clicked
+  item.classList.toggle('active');
+});
+
+/* keyboard accessible FAQ toggles */
+document.querySelectorAll('.faq-item').forEach(item => {
+  item.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter' || e.key === ' '){
+      e.preventDefault();
+      item.click();
+    }
+  });
+});
+
+/* -------------------------
+  Contact form -> WhatsApp
+------------------------- */
+const contactForm = document.getElementById('contact-form');
+contactForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = e.target.name.value.trim();
+  const contact = e.target.contact.value.trim();
+  const message = e.target.message.value.trim();
+  const text = encodeURIComponent(`Hi Trucklord, I'm ${name}. ${message} (${contact})`);
+  window.open(`${waBase}?text=${text}`, '_blank');
+  e.target.reset();
+});
+
+/* -------------------------
+  Preloader (finer) implementation + header effects
+------------------------- */
+const preloader = document.getElementById('preloader');
+const preExtra = document.getElementById('pre-extra');
+const svgProgress = document.getElementById('svgProgress');
+
+function setPrePercent(p){
+  const pct = Math.round(p);
+  preExtra.textContent = pct + '%';
+  // stroke-dashoffset calculation
+  const total = 2 * Math.PI * 44; // r = 44
+  const offset = total - (pct/100)*total;
+  svgProgress.style.strokeDashoffset = offset;
+}
+
+/* simulate staged load and then hide preloader */
+(function preloaderFlow(){
+  setPrePercent(6);
+  setTimeout(()=>setPrePercent(26), 450);
+  setTimeout(()=>setPrePercent(52), 1100);
+  setTimeout(()=>setPrePercent(78), 1700);
+  setTimeout(()=>setPrePercent(94), 2600);
+  setTimeout(()=>setPrePercent(100), 3200);
+  setTimeout(()=>{ 
+    gsap.to(preloader, {autoAlpha:0, duration:0.6, onComplete: ()=> preloader.style.display = 'none' });
+    // little entrance animations for main content
+    gsap.from('main section', {y:18, opacity:0, duration:0.7, stagger:0.06, ease:'power3.out'});
+  }, 3600);
+})();
+
+/* header scrolled shadow (keeps header visible and subtle lift) */
+const header = document.getElementById('site-header');
+window.addEventListener('scroll', () => {
+  if(window.scrollY > 20) {
+    header.style.transform = 'translateY(-2px)';
+    header.style.boxShadow = '0 18px 40px rgba(15,23,42,0.06)';
+  } else {
+    header.style.transform = 'translateY(0)';
+    header.style.boxShadow = '';
+  }
+});
+
+/* mobile toggle */
+const mobileToggle = document.getElementById('mobile-toggle');
+const mobileMenu = document.getElementById('mobile-menu');
+mobileToggle.addEventListener('click', () => {
+  const open = !mobileMenu.classList.contains('hidden');
+  mobileMenu.classList.toggle('hidden');
+  mobileToggle.setAttribute('aria-expanded', (!open).toString());
+});
+
+/* animate sections with GSAP + ScrollTrigger */
+gsap.utils.toArray('main section').forEach((sec, i) => {
+  gsap.fromTo(sec, {y: 30, opacity: 0}, {
+    y: 0, opacity: 1, duration: 0.8, delay: i*0.04, scrollTrigger: {trigger: sec, start: 'top 92%'}
+  });
+});
+
+/* mini counters */
+gsap.to('#mini-counter-1', { innerText: 120, duration: 1.6, ease:'power3.out', snap:{innerText:1}, delay: 1.0});
+gsap.to('#mini-counter-2', { innerText: 95, duration: 1.6, ease:'power3.out', snap:{innerText:1}, delay: 1.2});
+
+/* small polish: animate testimonials */
+gsap.utils.toArray('.testimonial').forEach((t, i) => {
+  gsap.from(t, {opacity: 0, y: 12, duration: 0.6, delay: i*0.06, scrollTrigger: {trigger: t, start: 'top 96%'}});
+});
+
+/* -------------------------
+  Accessibility / small polish
+------------------------- */
+/* ensure links with hashes smooth-scroll */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click', (e)=>{
+    const hash = a.getAttribute('href');
+    if(hash && hash.startsWith('#')){
+      const target = document.querySelector(hash);
+      if(target){
+        e.preventDefault();
+        target.scrollIntoView({behavior:'smooth', block:'start'});
+      }
+    }
+  });
+});
+
+/* -------------------------
+  Theme toggle (light <-> dark) with persistence
+------------------------- */
+const htmlEl = document.documentElement;
+const themeToggle = document.getElementById('theme-toggle');
+const mobileThemeToggle = document.getElementById('mobile-theme-toggle');
+
+function applyTheme(theme){
+  if(theme === 'dark'){
+    htmlEl.classList.add('dark');
+    document.documentElement.classList.add('dark');
+    themeToggle.setAttribute('aria-pressed','true');
+    // change icon to moon
+    themeToggle.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  } else {
+    htmlEl.classList.remove('dark');
+    document.documentElement.classList.remove('dark');
+    themeToggle.setAttribute('aria-pressed','false');
+    themeToggle.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+}
+
+function initTheme(){
+  const saved = localStorage.getItem('trucklord-theme');
+  if(saved){
+    applyTheme(saved);
+  } else {
+    // default: light
+    applyTheme('light');
+  }
+}
+initTheme();
+
+themeToggle.addEventListener('click', () => {
+  const isDark = document.documentElement.classList.contains('dark');
+  const newTheme = isDark ? 'light' : 'dark';
+  applyTheme(newTheme);
+  localStorage.setItem('trucklord-theme', newTheme);
+});
+mobileThemeToggle.addEventListener('click', ()=>{
+  const isDark = document.documentElement.classList.contains('dark');
+  const newTheme = isDark ? 'light' : 'dark';
+  applyTheme(newTheme);
+  localStorage.setItem('trucklord-theme', newTheme);
+  mobileMenu.classList.add('hidden');
+});
+
+/* -------------------------
+  Modal keyboard, accessibility
+------------------------- */
+document.addEventListener('keydown', (e) => {
+  if(e.key === 'Escape'){
+    if(!modal.classList.contains('hidden')) modalClose.click();
+  }
+});
+
+/* -------------------------
+  Improve perceived performance:
+  - defer heavy work until after load
+  - small lazy-loading already added on images (loading="lazy")
+------------------------- */
+window.addEventListener('load', () => {
+  // nothing heavy here; we keep UI responsive
+});
+
+/* End of script */
+</script>
+</body>
+</html>
